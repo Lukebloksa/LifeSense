@@ -2,7 +2,7 @@
 url = "jdbc:mysql://localhost:3307/lifesense_db"
 user = "root"
 password = "myapp"
-schemas = ["public"]
+schemas = ["lifesense_db"]
 
 [flyway]
 locations = ["filesystem:../../src/main/resources/db/migra"]
