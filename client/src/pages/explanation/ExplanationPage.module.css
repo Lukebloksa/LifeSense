@@ -1,0 +1,630 @@
+.pageWrapper {
+  --ls-bg: #ffffff;
+  --ls-card: #ffffff;
+  --ls-surface: #f5f5f5;
+  --ls-border: #e3e3e3;
+  --ls-text-primary: #1e1e1e;
+  --ls-text-secondary: #4b5563;
+  --ls-text-muted: #6b7280;
+  --ls-green: #31ae4d;
+  --ls-green-soft: #eaf7ed;
+  --ls-green-border: #a7dfb4;
+  --ls-green-text: #1f7a34;
+  --ls-active-text: #ffffff;
+  --ls-tone-high: #dc2626;
+  --ls-tone-low: #d97706;
+  --ls-tone-cool: #3b82f6;
+  --ls-scroll-thumb: #c4c4c4;
+
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100vh;
+  overflow: hidden;
+  background-color: var(--ls-bg);
+  color: var(--ls-text-primary);
+  font-family: Inter, sans-serif;
+  box-sizing: border-box;
+}
+
+.pageWrapper[data-theme="dark"] {
+  --ls-bg: #000000;
+  --ls-card: #161b22;
+  --ls-surface: #1e242d;
+  --ls-border: #2d333b;
+  --ls-text-primary: #f1f1f1;
+  --ls-text-secondary: #b0b8c4;
+  --ls-text-muted: #8b949e;
+  --ls-green: #00bf2a;
+  --ls-green-soft: #0e2916;
+  --ls-green-border: #1e5c2e;
+  --ls-green-text: #4ade80;
+  --ls-active-text: #000000;
+  --ls-tone-high: #f87171;
+  --ls-tone-low: #fbbf24;
+  --ls-tone-cool: #60a5fa;
+  --ls-scroll-thumb: #4b5563;
+}
+
+.navbarSlot {
+  width: 100%;
+  flex-shrink: 0;
+}
+
+/* Mobile-only top pills and scale card hidden on desktop */
+.mobileNavRow,
+.mobileScaleCard {
+  display: none;
+}
+
+/* Desktop 3-column layout matching Figma proportions */
+.desktopGrid {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 235px minmax(0, 1fr) 216px;
+  grid-template-rows: auto minmax(0, 1fr);
+  column-gap: 32px;
+  row-gap: 20px;
+  padding: 28px 32px 0 0;
+  box-sizing: border-box;
+}
+
+.headerBlock {
+  grid-column: 2;
+  grid-row: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.pageTitle {
+  margin: 0;
+  font-size: clamp(28px, 2.8vw, 44px);
+  font-weight: 600;
+  line-height: 1.15;
+  color: var(--ls-text-primary);
+}
+
+.pageSubtitle {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--ls-text-muted);
+}
+
+/* Left Sidebar: Pages */
+.leftSidebar {
+  grid-column: 1;
+  grid-row: 2;
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 22px 14px;
+  background-color: var(--ls-surface);
+  border: 2px solid var(--ls-border);
+  border-left: none;
+  border-radius: 0 24px 24px 0;
+  box-sizing: border-box;
+}
+
+.pageWrapper[data-theme="dark"] .leftSidebar {
+  background-color: var(--ls-card);
+}
+
+.sidebarHeading {
+  margin: 0 0 4px 4px;
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--ls-text-primary);
+}
+
+.navItem {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--ls-border);
+  background-color: var(--ls-card);
+  color: var(--ls-text-primary);
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 500;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.pageWrapper[data-theme="dark"] .navItem {
+  background-color: var(--ls-surface);
+}
+
+.navItem:hover {
+  border-color: var(--ls-green);
+}
+
+.navItemActive {
+  background-color: var(--ls-green) !important;
+  border-color: var(--ls-green) !important;
+  color: var(--ls-active-text);
+  font-weight: 600;
+}
+
+.navDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--ls-green);
+  flex-shrink: 0;
+}
+
+.navItemActive .navDot {
+  background-color: var(--ls-active-text);
+}
+
+/* Center Scrollable Explanation Card */
+.scrollCard {
+  grid-column: 2;
+  grid-row: 2;
+  min-height: 0;
+  overflow-y: auto;
+  background-color: var(--ls-card);
+  border: 2px solid var(--ls-border);
+  border-bottom: none;
+  border-radius: 24px 24px 0 0;
+  padding: 36px 48px 48px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+}
+
+.scrollCard::-webkit-scrollbar {
+  width: 6px;
+}
+
+.scrollCard::-webkit-scrollbar-track {
+  background: var(--ls-surface);
+  border-radius: 3px;
+  margin: 16px 0;
+}
+
+.scrollCard::-webkit-scrollbar-thumb {
+  background: var(--ls-scroll-thumb);
+  border-radius: 3px;
+}
+
+.summaryBox {
+  display: flex;
+  align-items: stretch;
+  gap: 16px;
+  padding: 18px 22px;
+  border-radius: 16px;
+  background-color: var(--ls-green-soft);
+  border: 1.5px solid var(--ls-green-border);
+}
+
+.summaryAccent {
+  width: 5px;
+  border-radius: 4px;
+  background-color: var(--ls-green);
+  flex-shrink: 0;
+}
+
+.summaryContent {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.summaryTitle {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--ls-green-text);
+}
+
+.summaryBody {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--ls-text-primary);
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.sectionTitleLarge {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--ls-text-primary);
+}
+
+.sectionTitle {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--ls-text-primary);
+}
+
+.sectionLead {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.55;
+  color: var(--ls-text-secondary);
+}
+
+.bulletList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.bulletItem {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  font-size: 15.5px;
+  line-height: 1.55;
+  color: var(--ls-text-primary);
+}
+
+.bulletDot {
+  width: 8px;
+  height: 8px;
+  margin-top: 8px;
+  border-radius: 50%;
+  background-color: var(--ls-green);
+  flex-shrink: 0;
+}
+
+.sectionDivider {
+  height: 1px;
+  width: 100%;
+  background-color: var(--ls-border);
+  flex-shrink: 0;
+}
+
+.stepsList {
+  margin: 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 15.5px;
+  line-height: 1.6;
+  color: var(--ls-text-secondary);
+}
+
+/* Right InfoBar: Scale */
+.rightSidebar {
+  grid-column: 3;
+  grid-row: 2;
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 20px 18px;
+  background-color: var(--ls-card);
+  border: 2px solid var(--ls-border);
+  border-radius: 24px;
+  box-sizing: border-box;
+}
+
+.scaleHeader {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.scaleTitle {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--ls-text-primary);
+}
+
+.scaleIdealLabel {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ls-green-text);
+}
+
+.verticalScale {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-height: 360px;
+}
+
+.scaleRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+}
+
+.scaleBarSegment {
+  width: 12px;
+  height: 100%;
+  min-height: 44px;
+  border-radius: 6px;
+  flex-shrink: 0;
+}
+
+.scaleRowText {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  padding: 8px 10px;
+  border-radius: 12px;
+}
+
+.scaleRowIdeal {
+  background-color: var(--ls-green-soft);
+  border: 1px solid var(--ls-green-border);
+}
+
+.scaleRange {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ls-text-primary);
+}
+
+.scaleZoneLabel {
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.toneHighBar {
+  background-color: var(--ls-tone-high);
+}
+.toneLowBar {
+  background-color: var(--ls-tone-low);
+}
+.toneIdealBar {
+  background-color: var(--ls-green);
+}
+.toneCoolBar {
+  background-color: var(--ls-tone-cool);
+}
+
+.toneHighText {
+  color: var(--ls-tone-high);
+}
+.toneLowText {
+  color: var(--ls-tone-low);
+}
+.toneIdealText {
+  color: var(--ls-green-text);
+  font-weight: 600;
+}
+.toneCoolText {
+  color: var(--ls-tone-cool);
+}
+
+.targetBox {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background-color: var(--ls-surface);
+  border: 1px solid var(--ls-border);
+}
+
+.targetTitle {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ls-text-primary);
+}
+
+.targetNote {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--ls-text-secondary);
+}
+
+/* ==========================================
+   Mobile & Tablet Layout (< 1024px)
+   Matches iPhone 17 Figma frames
+   ========================================== */
+@media (max-width: 1023px) {
+  .desktopGrid {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 14px 16px 0 16px;
+    overflow: hidden;
+  }
+
+  .leftSidebar,
+  .rightSidebar {
+    display: none;
+  }
+
+  .mobileNavRow {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 2px;
+    flex-shrink: 0;
+    scrollbar-width: none;
+  }
+
+  .mobileNavRow::-webkit-scrollbar {
+    display: none;
+  }
+
+  .mobilePill {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--ls-border);
+    background-color: var(--ls-surface);
+    color: var(--ls-text-primary);
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .mobilePillActive {
+    background-color: var(--ls-green);
+    border-color: var(--ls-green);
+    color: var(--ls-active-text);
+  }
+
+  .headerBlock {
+    gap: 4px;
+    flex-shrink: 0;
+  }
+
+  .pageTitle {
+    font-size: 25px;
+  }
+
+  .pageSubtitle {
+    font-size: 13px;
+  }
+
+  .mobileScaleCard {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 12px 14px;
+    border-radius: 20px;
+    background-color: var(--ls-card);
+    border: 2px solid var(--ls-border);
+    flex-shrink: 0;
+  }
+
+  .mobileScaleHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .mobileScaleTitle {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ls-text-primary);
+  }
+
+  .mobileIdealPill {
+    padding: 3px 9px;
+    border-radius: 999px;
+    background-color: var(--ls-green-soft);
+    border: 1px solid var(--ls-green-border);
+    color: var(--ls-green-text);
+    font-size: 11px;
+    font-weight: 600;
+  }
+
+  .horizontalScaleGrid {
+    display: flex;
+    gap: 4px;
+    width: 100%;
+  }
+
+  .horizontalScaleCol {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .horizontalBar {
+    height: 10px;
+    width: 100%;
+    border-radius: 5px;
+  }
+
+  .horizontalLabelBox {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    padding: 4px 5px;
+    border-radius: 8px;
+  }
+
+  .horizontalLabelIdeal {
+    background-color: var(--ls-green-soft);
+    border: 1px solid var(--ls-green-border);
+  }
+
+  .horizontalRange {
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--ls-text-primary);
+    white-space: nowrap;
+  }
+
+  .horizontalZone {
+    font-size: 10px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .scrollCard {
+    flex: 1;
+    min-height: 0;
+    padding: 20px 18px 28px;
+    gap: 18px;
+  }
+
+  .summaryBox {
+    padding: 12px 14px;
+    gap: 10px;
+    border-radius: 14px;
+  }
+
+  .summaryAccent {
+    width: 4px;
+  }
+
+  .summaryTitle {
+    font-size: 14px;
+  }
+
+  .summaryBody {
+    font-size: 12.5px;
+  }
+
+  .sectionTitleLarge {
+    font-size: 20px;
+  }
+
+  .sectionTitle {
+    font-size: 18px;
+  }
+
+  .sectionLead,
+  .bulletItem,
+  .stepsList {
+    font-size: 13.5px;
+  }
+
+  .bulletDot {
+    width: 6px;
+    height: 6px;
+    margin-top: 7px;
+  }
+}
