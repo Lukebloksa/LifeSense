@@ -29,13 +29,6 @@ public class SensorServiceImpl implements SensorService {
     }
 
     @Override
-    public List<SensorEntity> getSensors(String userId) {
-        List<SensorEntity> sensors = new ArrayList<>();
-        sensors.addAll(sensorRepository.findByUserId_Id(userId));
-        return sensors;
-    }
-
-    @Override
     public List<SensorEntity> getSensorsForUser(String userEmail) {
         UserEntity user = userRepository.findByEmail(userEmail);
         if (user == null) {
@@ -49,6 +42,11 @@ public class SensorServiceImpl implements SensorService {
         SensorEntity newSensor = new SensorEntity();
         newSensor.setId(UUID.randomUUID().toString());
 //        newSensor.setName();
-        return null;
+        return ;
+    }
+
+    @Override
+    public void updateSensor(String sensorId, String newName) {
+        sensorRepository.updateSensorsName(sensorId, newName);
     }
 }

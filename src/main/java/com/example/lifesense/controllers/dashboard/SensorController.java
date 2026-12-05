@@ -18,6 +18,10 @@ public class SensorController {
 
     @GetMapping("/sensors/{userId}")
     public List<SensorEntity> getSensors(@PathVariable String userId) {
-        return sensorService.getSensors(userId);
+        return sensorService.getSensorsForUser(userId);
     }
+
+    @PutMapping("/sensors/{sensorId}")
+    public void updateSensor(@PathVariable String sensorId, @RequestParam String newName) {
+        sensorService.updateSensor(sensorId, newName);
 }
