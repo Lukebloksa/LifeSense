@@ -4,6 +4,7 @@ import styles from "./LoginPage.module.css";
 import { useState, useEffect } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { useAuth } from "../../../hooks/useAuth";
+import { getValidToken } from "../../../utils/auth";
 
 export function LoginPage() {
     const [email, setEmail] = useState("");
@@ -12,7 +13,7 @@ export function LoginPage() {
     const { login } = useAuth();
 
     useEffect(() => {
-        const token = localStorage.getItem('token');
+        const token = getValidToken();
         if (token) {
             navigate('/dashboard', { replace: true });
         }
@@ -20,20 +21,7 @@ export function LoginPage() {
 
     const handleLogin = async () => {
         try {
-            const res = await fetch('http://localhost:8080/api/auth/login', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ email, password })
-            });
-
-            if (!res.ok) {
-                throw new Error('Login failed');
-            }
-
-            const token = await res.text();
-
-            localStorage.setItem('token', token);
-
+            await login(email, password);
             navigate('/dashboard');
         } catch (error) {
             console.error('Login failed:', error);
