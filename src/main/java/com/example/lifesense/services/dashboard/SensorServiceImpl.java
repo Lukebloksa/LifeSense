@@ -1,15 +1,14 @@
 package com.example.lifesense.services.dashboard;
 
-import com.example.lifesense.models.SensorEntity;
+import com.example.lifesense.entity.SensorEntity;
 import com.example.lifesense.repositories.MeasurementRepository;
 import com.example.lifesense.repositories.SensorRepository;
 import com.example.lifesense.repositories.UserRepository;
-import com.example.lifesense.models.UserEntity;
+import com.example.lifesense.entity.UserEntity;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 

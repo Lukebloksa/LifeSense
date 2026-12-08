@@ -1,6 +1,6 @@
 package com.example.lifesense.repositories;
 
-import com.example.lifesense.models.UserEntity;
+import com.example.lifesense.entity.UserEntity;
 import jakarta.transaction.Transactional;
 import org.springframework.data.jpa.repository.JpaRepository;
 

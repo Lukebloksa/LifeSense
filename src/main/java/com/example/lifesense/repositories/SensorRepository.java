@@ -1,6 +1,6 @@
 package com.example.lifesense.repositories;
 
-import com.example.lifesense.models.SensorEntity;
+import com.example.lifesense.entity.SensorEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 

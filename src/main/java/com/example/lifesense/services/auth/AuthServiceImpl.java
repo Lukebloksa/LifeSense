@@ -1,8 +1,8 @@
 package com.example.lifesense.services.auth;
 
-import com.example.lifesense.models.UserEntity;
+import com.example.lifesense.entity.UserEntity;
+import com.example.lifesense.models.form.UserFormModel;
 import com.example.lifesense.repositories.UserRepository;
-import jakarta.persistence.PrePersist;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -15,18 +15,25 @@ public class AuthServiceImpl implements AuthService {
 
     private final PasswordEncoder passwordEncoder;
 
-    public AuthServiceImpl(UserRepository userRepository, PasswordEncoder passwordEncoder) {
+    private final JwtServiceImpl jwtServiceImpl;
+
+    private final UserMapper userMapper;
+
+    public AuthServiceImpl(UserRepository userRepository, PasswordEncoder passwordEncoder, JwtServiceImpl jwtServiceImpl, UserMapper userMapper) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
+        this.jwtServiceImpl = jwtServiceImpl;
+        this.userMapper = userMapper;
     }
 
     @Override
-    public UserEntity registration(UserEntity user) {
-        String encodedPassword = passwordEncoder.encode(user.getPassword());
-        user.setPassword(encodedPassword);
-        user.setApiKey(UUID.randomUUID().toString());
-        userRepository.save(user);
-        return user;
+    public String registration(UserFormModel user) {
+        UserEntity userEntity = userMapper.toEntity(user);
+        String encodedPassword = passwordEncoder.encode(userEntity.getPassword());
+        userEntity.setPassword(encodedPassword);
+        userEntity.setApiKey(UUID.randomUUID().toString());
+        userRepository.save(userEntity);
+        return jwtServiceImpl.generateToken(userEntity.getEmail());
     }
 
     @Override

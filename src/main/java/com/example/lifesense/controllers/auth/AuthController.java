@@ -1,12 +1,11 @@
 package com.example.lifesense.controllers.auth;
 
-import com.example.lifesense.configurations.JwtAuthFilter;
-import com.example.lifesense.models.UserEntity;
+import com.example.lifesense.entity.UserEntity;
+import com.example.lifesense.models.form.UserFormModel;
 import com.example.lifesense.services.auth.AuthService;
 import com.example.lifesense.services.auth.JwtServiceImpl;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -26,9 +25,8 @@ public class AuthController {
     }
 
     @PostMapping("/registration")
-    public String registration(@RequestBody UserEntity user) {
-        authService.registration(user);
-        return jwtServiceImpl.generateToken(user.getEmail());
+    public String registration(@RequestBody UserFormModel user) {
+        return authService.registration(user);
     }
 
     @PostMapping("/login")
