@@ -1,10 +1,10 @@
-import { useState } from "react";
+import { PointerEvent, ReactNode, useRef, useState } from "react";
 
-import styles from "./Dashboard.module.css"
+import styles from "./Dashboard.module.css";
 
-import SensorCard from "../../components/sensorCard/SensorCard"
-import SensorGraph, {DataPoint} from "../../components/sensorGraph/SensorGraph"
-import Navigation from "../../components/navigation/Navigation"
+import SensorCard from "../../components/sensorCard/SensorCard";
+import SensorGraph, { DataPoint } from "../../components/sensorGraph/SensorGraph";
+import Navigation from "../../components/navigation/Navigation";
 
 export interface SensorData {
     id: string | number;
@@ -26,6 +26,122 @@ const mockSensorData: SensorData[] = [
     { id: 2, title: 'Humidity', value: 45, unit: '%', timestamp: '13:00', isDark: false },
     { id: 3, title: 'CO₂', value: 620, unit: 'ppm', timestamp: '14:00', isDark: false },
 ];
+
+interface DashboardSliderProps {
+    ariaLabel: string;
+    itemsCount: number;
+    extraClassName?: string;
+    children: ReactNode;
+}
+
+function DashboardSlider({
+    ariaLabel,
+    itemsCount,
+    extraClassName = "",
+    children,
+}: DashboardSliderProps) {
+    const trackRef = useRef<HTMLDivElement>(null);
+    const dragState = useRef<{
+        active: boolean;
+        startX: number;
+        startScrollLeft: number;
+    }>({ active: false, startX: 0, startScrollLeft: 0 });
+    const [activeIndex, setActiveIndex] = useState(0);
+    const [isDragging, setIsDragging] = useState(false);
+
+    const handleScroll = () => {
+        const el = trackRef.current;
+        if (!el || el.clientWidth === 0 || dragState.current.active) return;
+        const nextIndex = Math.round(el.scrollLeft / el.clientWidth);
+        if (nextIndex !== activeIndex && nextIndex >= 0 && nextIndex < itemsCount) {
+            setActiveIndex(nextIndex);
+        }
+    };
+
+    const scrollToSlide = (index: number) => {
+        const el = trackRef.current;
+        if (!el) return;
+        const clamped = Math.max(0, Math.min(itemsCount - 1, index));
+        setActiveIndex(clamped);
+        el.scrollTo({
+            left: clamped * el.clientWidth,
+            behavior: "smooth",
+        });
+    };
+
+    // Enable mouse/pen drag swiping alongside native touch scroll-snap
+    const handlePointerDown = (e: PointerEvent<HTMLDivElement>) => {
+        if (e.pointerType === "touch") return;
+        const el = trackRef.current;
+        if (!el || el.scrollWidth <= el.clientWidth) return;
+        dragState.current = {
+            active: true,
+            startX: e.clientX,
+            startScrollLeft: el.scrollLeft,
+        };
+        setIsDragging(true);
+        el.setPointerCapture(e.pointerId);
+    };
+
+    const handlePointerMove = (e: PointerEvent<HTMLDivElement>) => {
+        if (!dragState.current.active) return;
+        const el = trackRef.current;
+        if (!el) return;
+        const dx = e.clientX - dragState.current.startX;
+        el.scrollLeft = dragState.current.startScrollLeft - dx;
+    };
+
+    const finishDrag = (e: PointerEvent<HTMLDivElement>) => {
+        if (!dragState.current.active) return;
+        const el = trackRef.current;
+        const dx = e.clientX - dragState.current.startX;
+        dragState.current.active = false;
+        setIsDragging(false);
+        if (el && el.hasPointerCapture(e.pointerId)) {
+            el.releasePointerCapture(e.pointerId);
+        }
+        const threshold = 40;
+        if (dx < -threshold) {
+            scrollToSlide(activeIndex + 1);
+        } else if (dx > threshold) {
+            scrollToSlide(activeIndex - 1);
+        } else {
+            scrollToSlide(activeIndex);
+        }
+    };
+
+    return (
+        <section className={`${styles.sliderSection} ${extraClassName}`} aria-label={ariaLabel}>
+            <div
+                ref={trackRef}
+                className={`${styles.sliderTrack} ${isDragging ? styles.sliderTrackDragging : ""}`}
+                onScroll={handleScroll}
+                onPointerDown={handlePointerDown}
+                onPointerMove={handlePointerMove}
+                onPointerUp={finishDrag}
+                onPointerCancel={finishDrag}
+            >
+                {children}
+            </div>
+
+            {itemsCount > 1 && (
+                <div className={styles.dotsRow} role="tablist" aria-label={`${ariaLabel} slides`}>
+                    {Array.from({ length: itemsCount }).map((_, idx) => (
+                        <button
+                            key={idx}
+                            type="button"
+                            role="tab"
+                            aria-selected={idx === activeIndex}
+                            aria-label={`Slide ${idx + 1} of ${itemsCount}`}
+                            onClick={() => scrollToSlide(idx)}
+                            className={`${styles.dotButton} ${idx === activeIndex ? styles.dotButtonActive : ""}`}
+                        />
+                    ))}
+                </div>
+            )}
+        </section>
+    );
+}
 
 export default function Dashboard() {
 
@@ -74,32 +190,45 @@ export default function Dashboard() {
             return updated.length > 10 ? updated.slice(1) : updated;
         });
     };
+    void addMeasurement;
+    void removeOldest;
+    void removeNewest;
+    void pushNewAndKeepMax;
+
     return (
         <div className={styles.dashboardContainer}>
             <div className={styles.dashboardNavbar}>
                 <Navigation />
             </div>
-            <div className={styles.sensorCardContainer}>
+
+            <DashboardSlider ariaLabel="Sensor cards" itemsCount={initialSensors.length}>
                 {initialSensors.map((sensor) => (
-                    <SensorCard
-                        key={sensor.id}
-                        title={sensor.title}
-                        unit={sensor.unit}
-                        value={sensor.value}
-                        isDark={sensor.isDark}
-                    />
+                    <div key={sensor.id} className={styles.sliderSlide}>
+                        <SensorCard
+                            title={sensor.title}
+                            unit={sensor.unit}
+                            value={sensor.value}
+                            isDark={sensor.isDark}
+                        />
+                    </div>
                 ))}
-            </div>
-            <div className={styles.sensorGraphContainer}>
+            </DashboardSlider>
+
+            <DashboardSlider
+                ariaLabel="Sensor graphs"
+                itemsCount={mockSensorData.length}
+                extraClassName={styles.graphSection}
+            >
                 {mockSensorData.map((sensor) => (
-                    <SensorGraph
-                        key={sensor.id}
-                        data={history}
-                        unit={sensor.unit}
-                        title={sensor.title}
-                    />
+                    <div key={sensor.id} className={styles.sliderSlide}>
+                        <SensorGraph
+                            data={history}
+                            unit={sensor.unit}
+                            title={sensor.title}
+                        />
+                    </div>
                 ))}
-            </div>
+            </DashboardSlider>
         </div>
-    )
+    );
 }

@@ -1,7 +1,6 @@
-package com.example.lifesense.models;
+package com.example.lifesense.entity;
 
 import jakarta.persistence.*;
-import lombok.experimental.SuperBuilder;
 
 /**
  * SensorEntity represents a sensor that belongs to a user. It contains information about the sensor's name, type, and unit of measurement.

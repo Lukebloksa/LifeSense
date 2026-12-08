@@ -1,7 +1,7 @@
 package com.example.lifesense.services.dashboard;
 
-import com.example.lifesense.models.MeasurementEntity;
-import com.example.lifesense.models.MeasurementSummaryEntity;
+import com.example.lifesense.entity.MeasurementEntity;
+import com.example.lifesense.entity.MeasurementSummaryEntity;
 import com.example.lifesense.repositories.MeasurementRepository;
 import com.example.lifesense.repositories.MeasurementSummaryRepository;
 import com.example.lifesense.repositories.SensorRepository;

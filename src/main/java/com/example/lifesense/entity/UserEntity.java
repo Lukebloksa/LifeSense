@@ -1,8 +1,6 @@
-package com.example.lifesense.models;
+package com.example.lifesense.entity;
 
 import jakarta.persistence.*;
-
-import java.util.UUID;
 
 /**
  * UserEntity represents a user of the application. Contains information about the user

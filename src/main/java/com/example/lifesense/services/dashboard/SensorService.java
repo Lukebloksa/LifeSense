@@ -1,6 +1,6 @@
 package com.example.lifesense.services.dashboard;
 
-import com.example.lifesense.models.SensorEntity;
+import com.example.lifesense.entity.SensorEntity;
 
 import java.util.List;
 

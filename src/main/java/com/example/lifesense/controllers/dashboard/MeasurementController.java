@@ -1,6 +1,6 @@
 package com.example.lifesense.controllers.dashboard;
 
-import com.example.lifesense.models.MeasurementEntity;
+import com.example.lifesense.entity.MeasurementEntity;
 import com.example.lifesense.services.dashboard.MeasurementService;
 import org.springframework.web.bind.annotation.*;
 

@@ -1,13 +1,14 @@
 package com.example.lifesense.services.auth;
 
-import com.example.lifesense.models.UserEntity;
+import com.example.lifesense.entity.UserEntity;
+import com.example.lifesense.models.form.UserFormModel;
 
 public interface AuthService {
 
     /*
      * Registration of a new user (Username, Email and Password)
      */
-    UserEntity registration(UserEntity user);
+    String registration(UserFormModel user);
 
     /*
      * Login of an existing user (Email and Password)

@@ -1,4 +1,4 @@
-package com.example.lifesense.models;
+package com.example.lifesense.entity;
 
 import jakarta.persistence.*;
 import org.hibernate.annotations.CreationTimestamp;
