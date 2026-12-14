@@ -1,31 +1,32 @@
-import { PointerEvent, ReactNode, useRef, useState } from "react";
+import { PointerEvent, ReactNode, useEffect, useRef, useState } from "react";
 
 import styles from "./Dashboard.module.css";
 
 import SensorCard from "../../components/sensorCard/SensorCard";
 import SensorGraph, { DataPoint } from "../../components/sensorGraph/SensorGraph";
 import Navigation from "../../components/navigation/Navigation";
+import {
+    getLatestMeasurement,
+    getSensors,
+    getWeeklyMeasurements,
+    Measurement,
+    Sensor,
+} from "../../api/dashboard";
 
-export interface SensorData {
-    id: string | number;
-    title: string;
-    value: number;
-    unit: string;
-    timestamp?: String;
-    isDark?: boolean;
+interface SensorWithData {
+    sensor: Sensor;
+    latest: Measurement | null;
+    history: DataPoint[];
 }
 
-const initialSensors: SensorData[] = [
-    { id: 1, title: 'Temperature', value: 24.5, unit: '°C', isDark: false },
-    { id: 2, title: 'Humidity', value: 45, unit: '%', isDark: false },
-    { id: 3, title: 'CO₂', value: 620, unit: 'ppm', isDark: false },
-];
-
-const mockSensorData: SensorData[] = [
-    { id: 1, title: 'Temperature', value: 24.5, unit: '°C', timestamp: '12:00', isDark: false },
-    { id: 2, title: 'Humidity', value: 45, unit: '%', timestamp: '13:00', isDark: false },
-    { id: 3, title: 'CO₂', value: 620, unit: 'ppm', timestamp: '14:00', isDark: false },
-];
+// "Mon 14:00"
+function formatHour(timestamp: string): string {
+    return new Date(timestamp).toLocaleString('en-GB', {
+        weekday: 'short',
+        hour: '2-digit',
+        minute: '2-digit',
+    });
+}
 
 interface DashboardSliderProps {
     ariaLabel: string;
@@ -144,56 +145,85 @@ function DashboardSlider({
 }
 
 export default function Dashboard() {
+    const [sensors, setSensors] = useState<SensorWithData[]>([]);
+    const [isLoading, setIsLoading] = useState(true);
+    const [error, setError] = useState<string | null>(null);
 
-    const [history, setHistory] = useState<DataPoint[]>([
-        { timestamp: '00:00', value: 19.8 },
-        { timestamp: '01:00', value: 19.4 },
-        { timestamp: '02:00', value: 19.1 },
-        { timestamp: '03:00', value: 18.9 },
-        { timestamp: '04:00', value: 18.7 },
-        { timestamp: '05:00', value: 18.8 },
-        { timestamp: '06:00', value: 19.2 },
-        { timestamp: '07:00', value: 20.1 },
-        { timestamp: '08:00', value: 21.3 },
-        { timestamp: '09:00', value: 22.4 },
-        { timestamp: '10:00', value: 23.2 },
-        { timestamp: '11:00', value: 23.8 },
-        { timestamp: '12:00', value: 24.1 },
-        { timestamp: '13:00', value: 24.6 },
-        { timestamp: '14:00', value: 25.2 },
-        { timestamp: '15:00', value: 25.5 },
-        { timestamp: '16:00', value: 25.1 },
-        { timestamp: '17:00', value: 24.6 },
-        { timestamp: '18:00', value: 23.8 },
-        { timestamp: '19:00', value: 22.9 },
-        { timestamp: '20:00', value: 22.1 },
-        { timestamp: '21:00', value: 21.4 },
-        { timestamp: '22:00', value: 20.7 },
-        { timestamp: '23:00', value: 20.2 },
-    ]);
+    // loads sensors of logged user, then latest value and weekly history for each
+    useEffect(() => {
+        let cancelled = false;
 
-    const addMeasurement = (time: string, val: number) => {
-        setHistory((prev) => [...prev, { timestamp: time, value: val }]);
-    };
+        const load = async () => {
+            try {
+                const sensorList = await getSensors();
+                const withData = await Promise.all(sensorList.map(async (sensor) => {
+                    const [latest, weekly] = await Promise.all([
+                        getLatestMeasurement(sensor.id),
+                        getWeeklyMeasurements(sensor.id),
+                    ]);
+                    return {
+                        sensor,
+                        latest,
+                        history: weekly.map((summary) => ({
+                            timestamp: formatHour(summary.hourTimestamp),
+                            value: Math.round(summary.avgValue * 10) / 10,
+                        })),
+                    };
+                }));
+                if (!cancelled) setSensors(withData);
+            } catch (e) {
+                if (!cancelled) setError(e instanceof Error ? e.message : 'Loading data failed.');
+            } finally {
+                if (!cancelled) setIsLoading(false);
+            }
+        };
 
-    const removeOldest = () => {
-        setHistory((prev) => prev.slice(1));
-    };
+        load();
+        return () => {
+            cancelled = true;
+        };
+    }, []);
 
-    const removeNewest = () => {
-        setHistory((prev) => prev.slice(0, -1));
-    };
+    let content: ReactNode;
+    if (isLoading) {
+        content = <p className={styles.statusMessage}>Loading sensors...</p>;
+    } else if (error) {
+        content = <p className={styles.statusMessage}>{error}</p>;
+    } else if (sensors.length === 0) {
+        content = <p className={styles.statusMessage}>You have no sensors yet.</p>;
+    } else {
+        content = (
+            <>
+                <DashboardSlider ariaLabel="Sensor cards" itemsCount={sensors.length}>
+                    {sensors.map(({ sensor, latest }) => (
+                        <div key={sensor.id} className={styles.sliderSlide}>
+                            <SensorCard
+                                title={sensor.name}
+                                unit={latest ? sensor.unit : ""}
+                                value={latest ? latest.value : '-'}
+                            />
+                        </div>
+                    ))}
+                </DashboardSlider>
 
-    const pushNewAndKeepMax = (time: string, val: number) => {
-        setHistory((prev) => {
-            const updated = [...prev, { timestamp: time, value: val }];
-            return updated.length > 10 ? updated.slice(1) : updated;
-        });
-    };
-    void addMeasurement;
-    void removeOldest;
-    void removeNewest;
-    void pushNewAndKeepMax;
+                <DashboardSlider
+                    ariaLabel="Sensor graphs"
+                    itemsCount={sensors.length}
+                    extraClassName={styles.graphSection}
+                >
+                    {sensors.map(({ sensor, history }) => (
+                        <div key={sensor.id} className={styles.sliderSlide}>
+                            <SensorGraph
+                                data={history}
+                                unit={sensor.unit}
+                                title={sensor.name}
+                            />
+                        </div>
+                    ))}
+                </DashboardSlider>
+            </>
+        );
+    }
 
     return (
         <div className={styles.dashboardContainer}>
@@ -201,34 +231,7 @@ export default function Dashboard() {
                 <Navigation />
             </div>
 
-            <DashboardSlider ariaLabel="Sensor cards" itemsCount={initialSensors.length}>
-                {initialSensors.map((sensor) => (
-                    <div key={sensor.id} className={styles.sliderSlide}>
-                        <SensorCard
-                            title={sensor.title}
-                            unit={sensor.unit}
-                            value={sensor.value}
-                            isDark={sensor.isDark}
-                        />
-                    </div>
-                ))}
-            </DashboardSlider>
-
-            <DashboardSlider
-                ariaLabel="Sensor graphs"
-                itemsCount={mockSensorData.length}
-                extraClassName={styles.graphSection}
-            >
-                {mockSensorData.map((sensor) => (
-                    <div key={sensor.id} className={styles.sliderSlide}>
-                        <SensorGraph
-                            data={history}
-                            unit={sensor.unit}
-                            title={sensor.title}
-                        />
-                    </div>
-                ))}
-            </DashboardSlider>
+            {content}
         </div>
     );
 }

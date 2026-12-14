@@ -122,3 +122,10 @@
         transform: scale(1.15);
     }
 }
+
+.statusMessage {
+    margin: 2rem 1rem;
+    text-align: center;
+    color: var(--text-primary);
+    opacity: 0.7;
+}
