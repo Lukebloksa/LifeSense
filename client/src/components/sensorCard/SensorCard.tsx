@@ -23,9 +23,6 @@ function SensorCard({title, value, unit, isDark} : SensorCardProps) {
                             {unit}
                         </strong>
                     </div>
-                    <span className={styles.sensorCardDifference} aria-placeholder="Description">
-                        {unit}
-                    </span>
                 </div>
             </div>
         </div>

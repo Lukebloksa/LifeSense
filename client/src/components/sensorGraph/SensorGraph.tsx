@@ -35,6 +35,9 @@ function SensorGraph({ data, unit, title }: SensorGraphProps) {
                 <span className={styles.graphTitle}>{title}</span>
             </div>
 
+            {data.length === 0 ? (
+                <div className={styles.emptyMessage}>No data for the last week</div>
+            ) : (
             <ResponsiveContainer className={styles.sensorGraphContainer} width="100%" height="100%">
                 <LineChart data={data}>
                     <CartesianGrid stroke={gridColor} strokeDasharray="3 3" opacity={gridOpacity} />
@@ -57,6 +60,7 @@ function SensorGraph({ data, unit, title }: SensorGraphProps) {
                     />
                 </LineChart>
             </ResponsiveContainer>
+            )}
         </div>
     );
 }

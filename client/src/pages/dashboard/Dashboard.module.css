@@ -25,7 +25,7 @@
 .sliderTrack {
     width: 100%;
     display: grid;
-    grid-template-columns: repeat(3, minmax(240px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(260px, 340px));
     gap: 36px;
     justify-content: center;
     align-items: end;
