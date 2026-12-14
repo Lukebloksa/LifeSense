@@ -1,13 +1,18 @@
 package com.example.lifesense.services.dashboard;
 
 import com.example.lifesense.entity.MeasurementEntity;
-import com.example.lifesense.entity.MeasurementSummaryEntity;
+import com.example.lifesense.entity.UserEntity;
+import com.example.lifesense.mappers.MeasurementMapper;
+import com.example.lifesense.models.view.MeasurementSummaryViewModel;
+import com.example.lifesense.models.view.MeasurementViewModel;
 import com.example.lifesense.repositories.MeasurementRepository;
 import com.example.lifesense.repositories.MeasurementSummaryRepository;
-import com.example.lifesense.repositories.SensorRepository;
 import com.example.lifesense.repositories.UserRepository;
+import org.springframework.http.HttpStatus;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
@@ -20,25 +25,31 @@ public class MeasurementServiceImpl implements MeasurementService {
 
     private final MeasurementSummaryRepository measurementSummaryRepository;
 
-    private final SensorRepository sensorRepository;
+    private final MeasurementMapper measurementMapper;
 
-    public MeasurementServiceImpl(UserRepository userRepository, MeasurementRepository measurementRepository, MeasurementSummaryRepository measurementSummaryRepository, SensorRepository sensorRepository) {
+    public MeasurementServiceImpl(UserRepository userRepository, MeasurementRepository measurementRepository, MeasurementSummaryRepository measurementSummaryRepository, MeasurementMapper measurementMapper) {
         this.userRepository = userRepository;
         this.measurementRepository = measurementRepository;
         this.measurementSummaryRepository = measurementSummaryRepository;
-        this.sensorRepository = sensorRepository;
+        this.measurementMapper = measurementMapper;
     }
 
     @Override
-    public MeasurementEntity getLatestMeasurements(String userId, String sensorId) {
-        MeasurementEntity measurements = new MeasurementEntity();
-        measurementRepository.findByUserId_IdAndSensorId_Id(userId, sensorId);
-        return measurements;
+    @Transactional(readOnly = true)
+    public MeasurementViewModel getLatestMeasurement(String userEmail, String sensorId) {
+        UserEntity user = getUser(userEmail);
+        MeasurementEntity measurement = measurementRepository.findFirstBySensorId_User_UserIdAndSensorId_SensorIdOrderByMeasuredAtDesc(user.getId(), sensorId);
+        if (measurement == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Measurement not found");
+        }
+        return measurementMapper.toViewModel(measurement);
     }
 
     @Override
-    public List<MeasurementSummaryEntity> getWeeklyMeasurements(String userId, String sensorId) {
-        return measurementSummaryRepository.weeklyMeasurements(userId, sensorId);
+    @Transactional(readOnly = true)
+    public List<MeasurementSummaryViewModel> getWeeklyMeasurements(String userEmail, String sensorId) {
+        UserEntity user = getUser(userEmail);
+        return measurementMapper.toSummaryViewModels(measurementSummaryRepository.weeklyMeasurements(user.getId(), sensorId));
     }
 
     @Override
@@ -47,4 +58,11 @@ public class MeasurementServiceImpl implements MeasurementService {
         measurementSummaryRepository.calculateMeasurementSummary();
     }
 
+    private UserEntity getUser(String userEmail) {
+        UserEntity user = userRepository.findByEmail(userEmail);
+        if (user == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found");
+        }
+        return user;
+    }
 }

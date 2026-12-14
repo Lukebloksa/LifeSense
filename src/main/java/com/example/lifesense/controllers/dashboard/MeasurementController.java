@@ -1,8 +1,12 @@
 package com.example.lifesense.controllers.dashboard;
 
-import com.example.lifesense.entity.MeasurementEntity;
+import com.example.lifesense.models.view.MeasurementSummaryViewModel;
+import com.example.lifesense.models.view.MeasurementViewModel;
 import com.example.lifesense.services.dashboard.MeasurementService;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/dashboard")
@@ -15,7 +19,12 @@ public class MeasurementController {
     }
 
     @GetMapping("/measurement/sensor/{sensorId}")
-    public MeasurementEntity getLatestMeasurement(@RequestParam String userId, @PathVariable String sensorId) {
-        return measurementService.getLatestMeasurements(userId, sensorId);
+    public MeasurementViewModel getLatestMeasurement(Authentication authentication, @PathVariable String sensorId) {
+        return measurementService.getLatestMeasurement(authentication.getName(), sensorId);
+    }
+
+    @GetMapping("/measurement/sensor/{sensorId}/weekly")
+    public List<MeasurementSummaryViewModel> getWeeklyMeasurements(Authentication authentication, @PathVariable String sensorId) {
+        return measurementService.getWeeklyMeasurements(authentication.getName(), sensorId);
     }
 }

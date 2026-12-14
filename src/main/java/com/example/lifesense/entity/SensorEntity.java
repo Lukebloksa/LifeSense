@@ -10,9 +10,9 @@ import jakarta.persistence.*;
 public class SensorEntity {
 
     @Id
-    @GeneratedValue(generator = "uuid2")
+    @GeneratedValue(strategy = GenerationType.UUID)
     @Column(length = 36)
-    private String id;
+    private String sensorId;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "user_id", nullable = false)
@@ -28,7 +28,7 @@ public class SensorEntity {
     }
 
     public SensorEntity(String id, UserEntity user, String name, String type, String unit) {
-        this.id = id;
+        this.sensorId = id;
         this.user = user;
         this.name = name;
         this.type = type;
@@ -36,11 +36,11 @@ public class SensorEntity {
     }
 
     public String getId() {
-        return id;
+        return sensorId;
     }
 
     public void setId(String id) {
-        this.id = id;
+        this.sensorId = id;
     }
 
     public UserEntity getUser() {

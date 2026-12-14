@@ -1,10 +1,13 @@
 package com.example.lifesense.services.auth;
 
 import com.example.lifesense.entity.UserEntity;
+import com.example.lifesense.mappers.UserMapper;
 import com.example.lifesense.models.form.UserFormModel;
 import com.example.lifesense.repositories.UserRepository;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.UUID;
 
@@ -28,6 +31,13 @@ public class AuthServiceImpl implements AuthService {
 
     @Override
     public String registration(UserFormModel user) {
+        if (isBlank(user.username()) || isBlank(user.email()) || isBlank(user.password())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Username, email and password are required");
+        }
+        if (userRepository.findByEmail(user.email()) != null) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Email is already registered");
+        }
+
         UserEntity userEntity = userMapper.toEntity(user);
         String encodedPassword = passwordEncoder.encode(userEntity.getPassword());
         userEntity.setPassword(encodedPassword);
@@ -38,10 +48,17 @@ public class AuthServiceImpl implements AuthService {
 
     @Override
     public UserEntity login(String email, String password) {
+        if (isBlank(email) || isBlank(password)) {
+            return null;
+        }
         UserEntity user = userRepository.findByEmail(email);
         if (user != null && passwordEncoder.matches(password, user.getPassword())) {
             return user;
         }
         return null;
+    }
+
+    private static boolean isBlank(String value) {
+        return value == null || value.isBlank();
     }
 }

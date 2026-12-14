@@ -12,7 +12,7 @@ public class UserEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     @Column(length = 36)
-    private String id;
+    private String userId;
 
     private String username;
 
@@ -24,7 +24,7 @@ public class UserEntity {
     private String apiKey;
 
     public UserEntity(String id, String username, String email, String password, String apiKey) {
-        this.id = id;
+        this.userId = id;
         this.username = username;
         this.email = email;
         this.password = password;
@@ -36,11 +36,11 @@ public class UserEntity {
     }
 
     public String getId() {
-        return id;
+        return userId;
     }
 
     public void setId(String id) {
-        this.id = id;
+        this.userId = id;
     }
 
     public String getUsername() {

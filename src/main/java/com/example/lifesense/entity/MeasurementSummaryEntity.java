@@ -13,7 +13,7 @@ public class MeasurementSummaryEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    private Long measurementSummaryId;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "sensor_id", nullable = false)
@@ -32,7 +32,7 @@ public class MeasurementSummaryEntity {
     }
 
     public MeasurementSummaryEntity(Long id, SensorEntity sensorId, Double avgValue, Double minValue, Double maxValue, LocalDateTime hourTimestamp) {
-        this.id = id;
+        this.measurementSummaryId = id;
         this.sensorId = sensorId;
         this.avgValue = avgValue;
         this.minValue = minValue;
@@ -41,11 +41,11 @@ public class MeasurementSummaryEntity {
     }
 
     public Long getId() {
-        return id;
+        return measurementSummaryId;
     }
 
     public void setId(Long id) {
-        this.id = id;
+        this.measurementSummaryId = id;
     }
 
     public SensorEntity getSensorId() {

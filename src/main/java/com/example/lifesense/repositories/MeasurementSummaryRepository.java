@@ -15,6 +15,6 @@ public interface MeasurementSummaryRepository extends JpaRepository<MeasurementS
     @Query(value = "INSERT INTO measurement_summary_entity (sensor_id, avg_value, min_value, max_value, measured_at_per_hour) SELECT sensor_id, AVG(value), MIN(value), MAX(value), DATE_FORMAT(measured_at, '%Y-%m-%d %H:00:00') FROM measurement_entity WHERE measured_at >= DATE_SUB(NOW(), INTERVAL 1 HOUR) GROUP BY sensor_id, DATE_FORMAT(measured_at, '%Y-%m-%d %H:00:00');", nativeQuery = true)
     void calculateMeasurementSummary();
 
-    @Query(value = "SELECT MSE.id, MSE.sensor_id, MSE.avg_value, MSE.measured_at_per_hour FROM measurement_summary_entity AS MSE WHERE measured_at_per_hour >= DATE_SUB(NOW(), INTERVAL 1 WEEK) AND MSE.sensor_id = :sensorId AND MSE.user_id = :userId;", nativeQuery = true)
+    @Query(value = "SELECT MSE.* FROM measurement_summary_entity AS MSE JOIN sensor_entity AS S ON S.sensor_id = MSE.sensor_id WHERE MSE.measured_at_per_hour >= DATE_SUB(NOW(), INTERVAL 1 WEEK) AND MSE.sensor_id = :sensorId AND S.user_id = :userId ORDER BY MSE.measured_at_per_hour", nativeQuery = true)
     List<MeasurementSummaryEntity> weeklyMeasurements(String userId, String sensorId);
 }

@@ -14,7 +14,7 @@ public class MeasurementEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    private Long measurementId;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "sensor_id", nullable = false)
@@ -27,7 +27,7 @@ public class MeasurementEntity {
     private LocalDateTime measuredAt;
 
     public MeasurementEntity(Long id, SensorEntity sensorId, Double value, LocalDateTime measuredAt) {
-        this.id = id;
+        this.measurementId = id;
         this.sensorId = sensorId;
         this.value = value;
         this.measuredAt = measuredAt;
@@ -38,11 +38,11 @@ public class MeasurementEntity {
     }
 
     public Long getId() {
-        return id;
+        return measurementId;
     }
 
     public void setId(Long id) {
-        this.id = id;
+        this.measurementId = id;
     }
 
     public SensorEntity getSensorId() {

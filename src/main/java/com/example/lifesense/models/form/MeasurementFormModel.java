@@ -1,4 +1,10 @@
 package com.example.lifesense.models.form;
 
-public class MeasurementFormModel {
+/**
+ * Jedno mereni, ktere posila senzor. Cas mereni a id doplni server.
+ */
+public record MeasurementFormModel(
+        String sensorId,
+        Double value
+) {
 }

@@ -1,20 +1,20 @@
 package com.example.lifesense.services.dashboard;
 
-import com.example.lifesense.entity.MeasurementEntity;
-import com.example.lifesense.entity.MeasurementSummaryEntity;
+import com.example.lifesense.models.view.MeasurementSummaryViewModel;
+import com.example.lifesense.models.view.MeasurementViewModel;
 
 import java.util.List;
 
 public interface MeasurementService {
     /*
-     * Gets latest measurements for every sensor.
+     * Gets latest measurement of a sensor that belongs to the logged in user.
      */
-    MeasurementEntity getLatestMeasurements(String userId, String sensorId);
+    MeasurementViewModel getLatestMeasurement(String userEmail, String sensorId);
 
     /*
      * Gets weekly measurements from sensor
      */
-    List<MeasurementSummaryEntity> getWeeklyMeasurements(String userId, String sensorId);
+    List<MeasurementSummaryViewModel> getWeeklyMeasurements(String userEmail, String sensorId);
 
     /*
      * Calculates measurement summary for a given user and sensor.

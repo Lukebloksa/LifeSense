@@ -1,23 +1,25 @@
 package com.example.lifesense.services.dashboard;
 
-import com.example.lifesense.entity.SensorEntity;
+import com.example.lifesense.models.form.SensorFormModel;
+import com.example.lifesense.models.form.SensorUpdateFormModel;
+import com.example.lifesense.models.view.SensorViewModel;
 
 import java.util.List;
 
 public interface SensorService {
 
     /*
-     * Gets sensors for user
+     * Gets sensors for the logged in user
      */
-    List<SensorEntity> getSensorsForUser(String userEmail);
+    List<SensorViewModel> getSensorsForUser(String userEmail);
 
     /*
-     * Creates a new sensor for user
+     * Creates a new sensor for the logged in user
      */
-    SensorEntity createSensor(String userId, SensorEntity sensor);
+    SensorViewModel createSensor(String userEmail, SensorFormModel sensor);
 
     /*
      * Updates sensor (name update, nothing else is needed to be editable or it shouldnt be editable at all)
      */
-    void updateSensor(String sensorId, String newName);
+    SensorViewModel updateSensor(String userEmail, String sensorId, SensorUpdateFormModel sensor);
 }
