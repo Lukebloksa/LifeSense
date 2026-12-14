@@ -12,37 +12,24 @@ import { useTheme } from "../../../hooks/useTheme";
 export function LoginPage() {
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
+    const [error, setError] = useState<string | null>(null);
     const navigate = useNavigate();
-    const { login } = useAuth();
+    const { login, isAuthenticated } = useAuth();
     const { isDark } = useTheme();
-    void login;
 
     useEffect(() => {
-        const token = localStorage.getItem('token');
-        if (token) {
+        if (isAuthenticated()) {
             navigate('/dashboard', { replace: true });
         }
-    }, [navigate]);
+    }, [navigate, isAuthenticated]);
 
     const handleLogin = async () => {
+        setError(null);
         try {
-            const res = await fetch('http://localhost:8080/api/auth/login', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ email, password })
-            });
-
-            if (!res.ok) {
-                throw new Error('Login failed');
-            }
-
-            const token = await res.text();
-
-            localStorage.setItem('token', token);
-
+            await login(email, password);
             navigate('/dashboard');
-        } catch (error) {
-            console.error('Login failed:', error);
+        } catch (err) {
+            setError(err instanceof Error ? err.message : 'Something went wrong.');
         }
     };
 
@@ -75,6 +62,11 @@ export function LoginPage() {
                             value={password}
                             onChange={(e) => setPassword(e.target.value)}
                         />
+                        {error && (
+                            <p className={styles.error} role="alert">
+                                {error}
+                            </p>
+                        )}
                         <div className={styles.actions}>
                             <Button onClick={handleLogin}>Sign In</Button>
                             <p className={styles.authPrompt}>

@@ -13,17 +13,18 @@ export function RegisterPage() {
     const [username, setUsername] = useState("");
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
+    const [error, setError] = useState<string | null>(null);
     const navigate = useNavigate();
     const { register } = useAuth();
     const { isDark } = useTheme();
-    void register;
 
     const handleRegister = async () => {
+        setError(null);
         try {
             await register(username, email, password);
             navigate('/dashboard');
-        } catch (error) {
-            console.error('Registration failed:', error);
+        } catch (err) {
+            setError(err instanceof Error ? err.message : 'Something went wrong.');
         }
     };
 
@@ -63,6 +64,11 @@ export function RegisterPage() {
                             value={password}
                             onChange={(e) => setPassword(e.target.value)}
                         />
+                        {error && (
+                            <p className={styles.error} role="alert">
+                                {error}
+                            </p>
+                        )}
                         <div className={styles.actions}>
                             <Button onClick={handleRegister}>Register</Button>
                             <p className={styles.authPrompt}>
