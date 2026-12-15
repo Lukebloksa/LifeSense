@@ -1,6 +1,6 @@
 import { authFetch } from '../utils/auth';
 
-// same shape as view models on backend (models/view)
+// types same as view models on backend
 export interface Sensor {
     id: string;
     name: string;
@@ -22,7 +22,7 @@ export interface MeasurementSummary {
     hourTimestamp: string;
 }
 
-// GET with jwt token, returns null on 404, throws readable error otherwise
+// gets json with token, returns null on 404 and throws error if request fails
 async function getJson<T>(path: string): Promise<T | null> {
     let res: Response;
     try {
@@ -45,12 +45,12 @@ export async function getSensors(): Promise<Sensor[]> {
     return (await getJson<Sensor[]>('/api/dashboard/sensors')) ?? [];
 }
 
-// null = sensor has no measurement yet
+// gets latest measurement of sensor or null if there is none
 export async function getLatestMeasurement(sensorId: string): Promise<Measurement | null> {
     return getJson<Measurement>(`/api/dashboard/measurement/sensor/${encodeURIComponent(sensorId)}`);
 }
 
-// hourly summaries for the last week (for graph)
+// gets hourly summaries from last week for graph
 export async function getWeeklyMeasurements(sensorId: string): Promise<MeasurementSummary[]> {
     return (await getJson<MeasurementSummary[]>(`/api/dashboard/measurement/sensor/${encodeURIComponent(sensorId)}/weekly`)) ?? [];
 }

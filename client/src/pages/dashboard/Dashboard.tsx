@@ -19,7 +19,7 @@ interface SensorWithData {
     history: DataPoint[];
 }
 
-// "Mon 14:00"
+// formats time for graph (e.g. Mon 14:00)
 function formatHour(timestamp: string): string {
     return new Date(timestamp).toLocaleString('en-GB', {
         weekday: 'short',
@@ -149,7 +149,7 @@ export default function Dashboard() {
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
 
-    // loads sensors of logged user, then latest value and weekly history for each
+    // loads sensors of user and for every sensor latest value and weekly history
     useEffect(() => {
         let cancelled = false;
 
