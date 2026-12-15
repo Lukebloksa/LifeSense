@@ -8,4 +8,6 @@ import java.util.List;
 public interface SensorRepository extends JpaRepository<SensorEntity, String> {
 
     List<SensorEntity> findByUser_UserId(String userId);
+
+    long countByUser_UserId(String userId);
 }
