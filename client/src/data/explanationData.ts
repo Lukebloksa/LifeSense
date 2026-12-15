@@ -13,6 +13,9 @@ export interface ScaleSegment {
   isIdeal?: boolean;
   /** Relative size weight along the scale bar */
   weight: number;
+  // value bounds of segment, open ranges (< 20°C) have assumed bound
+  min: number;
+  max: number;
 }
 
 export interface BulletPoint {
@@ -22,6 +25,8 @@ export interface BulletPoint {
 
 export interface ExplanationContent {
   slug: MetricSlug;
+  // sensor types from backend shown on this page
+  sensorTypes: string[];
   navLabel: string;
   mobileLabel: string;
   title: string;
@@ -62,6 +67,7 @@ export const DEFAULT_METRIC: MetricSlug = "humidity";
 export const EXPLANATION_CONTENT: Record<MetricSlug, ExplanationContent> = {
   humidity: {
     slug: "humidity",
+    sensorTypes: ["humidity"],
     navLabel: "Humidity",
     mobileLabel: "Humidity",
     title: "Humidity & Well-Being",
@@ -108,15 +114,16 @@ export const EXPLANATION_CONTENT: Record<MetricSlug, ExplanationContent> = {
       idealLabel: "Ideal: 40–60%",
       comfortTargetNote: "Aim for 45–55% at 20–24°C for best air quality.",
       segments: [
-        { range: "0–30%", label: "Too Dry", tone: "cool", weight: 30 },
-        { range: "30–40%", label: "Low", tone: "low", weight: 14 },
-        { range: "40–60%", label: "Ideal Zone", tone: "ideal", isIdeal: true, weight: 22 },
-        { range: "60–100%", label: "Too Humid", tone: "high", weight: 34 },
+        { range: "0–30%", label: "Too Dry", tone: "cool", weight: 30, min: 0, max: 30 },
+        { range: "30–40%", label: "Low", tone: "low", weight: 14, min: 30, max: 40 },
+        { range: "40–60%", label: "Ideal Zone", tone: "ideal", isIdeal: true, weight: 22, min: 40, max: 60 },
+        { range: "60–100%", label: "Too Humid", tone: "high", weight: 34, min: 60, max: 100 },
       ],
     },
   },
   "air-temperature": {
     slug: "air-temperature",
+    sensorTypes: ["temperature", "air-temperature"],
     navLabel: "Air Temperature",
     mobileLabel: "Air Temp",
     title: "Air Temperature & Well-Being",
@@ -164,15 +171,16 @@ export const EXPLANATION_CONTENT: Record<MetricSlug, ExplanationContent> = {
       comfortTargetNote:
         "Night sleep works best at 18–20°C; daytime comfort at 20–24°C.",
       segments: [
-        { range: "< 20°C", label: "Too Cold", tone: "cool", weight: 26 },
-        { range: "20–24°C", label: "Ideal Zone", tone: "ideal", isIdeal: true, weight: 28 },
-        { range: "24–26°C", label: "Warm", tone: "low", weight: 18 },
-        { range: "> 26°C", label: "Too Hot", tone: "high", weight: 28 },
+        { range: "< 20°C", label: "Too Cold", tone: "cool", weight: 26, min: 14, max: 20 },
+        { range: "20–24°C", label: "Ideal Zone", tone: "ideal", isIdeal: true, weight: 28, min: 20, max: 24 },
+        { range: "24–26°C", label: "Warm", tone: "low", weight: 18, min: 24, max: 26 },
+        { range: "> 26°C", label: "Too Hot", tone: "high", weight: 28, min: 26, max: 32 },
       ],
     },
   },
   "surface-temperature": {
     slug: "surface-temperature",
+    sensorTypes: ["surface-temperature"],
     navLabel: "Surface Temp",
     mobileLabel: "Surface",
     title: "Surface Temperature & Well-Being",
@@ -220,15 +228,16 @@ export const EXPLANATION_CONTENT: Record<MetricSlug, ExplanationContent> = {
       comfortTargetNote:
         "Keep surfaces within 2–3°C of air temp and above dew point.",
       segments: [
-        { range: "< 18°C", label: "Mold Risk", tone: "cool", weight: 28 },
-        { range: "18–24°C", label: "Ideal Zone", tone: "ideal", isIdeal: true, weight: 28 },
-        { range: "24–26°C", label: "Warm", tone: "low", weight: 16 },
-        { range: "> 26°C", label: "Overheated", tone: "high", weight: 28 },
+        { range: "< 18°C", label: "Mold Risk", tone: "cool", weight: 28, min: 12, max: 18 },
+        { range: "18–24°C", label: "Ideal Zone", tone: "ideal", isIdeal: true, weight: 28, min: 18, max: 24 },
+        { range: "24–26°C", label: "Warm", tone: "low", weight: 16, min: 24, max: 26 },
+        { range: "> 26°C", label: "Overheated", tone: "high", weight: 28, min: 26, max: 32 },
       ],
     },
   },
   co2: {
     slug: "co2",
+    sensorTypes: ["co2"],
     navLabel: "CO₂ Level",
     mobileLabel: "CO₂",
     title: "CO₂ & Air Freshness",
@@ -276,10 +285,10 @@ export const EXPLANATION_CONTENT: Record<MetricSlug, ExplanationContent> = {
       comfortTargetNote:
         "Aim under 800 ppm for peak focus and under 1000 ppm overnight.",
       segments: [
-        { range: "400–800", label: "Fresh Air", tone: "ideal", isIdeal: true, weight: 30 },
-        { range: "800–1000", label: "Moderate", tone: "cool", weight: 20 },
-        { range: "1000–1500", label: "Stuffy", tone: "low", weight: 24 },
-        { range: "> 1500", label: "Poor Air", tone: "high", weight: 26 },
+        { range: "400–800", label: "Fresh Air", tone: "ideal", isIdeal: true, weight: 30, min: 400, max: 800 },
+        { range: "800–1000", label: "Moderate", tone: "cool", weight: 20, min: 800, max: 1000 },
+        { range: "1000–1500", label: "Stuffy", tone: "low", weight: 24, min: 1000, max: 1500 },
+        { range: "> 1500", label: "Poor Air", tone: "high", weight: 26, min: 1500, max: 2500 },
       ],
     },
   },

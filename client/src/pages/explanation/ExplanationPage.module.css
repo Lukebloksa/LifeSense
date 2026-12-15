@@ -356,6 +356,7 @@
 }
 
 .scaleBarSegment {
+  position: relative;
   width: 12px;
   height: 100%;
   min-height: 44px;
@@ -387,6 +388,47 @@
 .scaleZoneLabel {
   font-size: 12px;
   font-weight: 500;
+}
+
+/* current measured value on scale */
+.verticalMarker,
+.horizontalMarker {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background-color: var(--ls-text-primary);
+  border: 3px solid var(--ls-card);
+  box-sizing: border-box;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+}
+
+.verticalMarker {
+  left: 50%;
+  transform: translate(-50%, 50%);
+}
+
+.horizontalMarker {
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.currentValue {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ls-text-primary);
+}
+
+.currentSensor {
+  display: block;
+  font-weight: 500;
+  color: var(--ls-text-muted);
+}
+
+.currentNote {
+  margin: 0;
+  font-size: 12px;
+  color: var(--ls-text-muted);
 }
 
 .toneHighBar {
@@ -552,6 +594,7 @@
   }
 
   .horizontalBar {
+    position: relative;
     height: 10px;
     width: 100%;
     border-radius: 5px;

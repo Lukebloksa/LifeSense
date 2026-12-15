@@ -1,10 +1,13 @@
+import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 
 import Navigation from "../../components/navigation/Navigation";
+import { getLatestMeasurement, getSensors } from "../../api/dashboard";
 import {
   DEFAULT_METRIC,
   EXPLANATION_CONTENT,
   METRIC_ORDER,
+  ScaleSegment,
   ScaleTone,
   isMetricSlug,
 } from "../../data/explanationData";
@@ -25,11 +28,90 @@ const TONE_TEXT_CLASS: Record<ScaleTone, string> = {
   cool: styles.toneCoolText,
 };
 
+interface CurrentValue {
+  sensorId: string;
+  sensorName: string;
+  unit: string;
+  value: number;
+}
+
+// finds segment where value belongs and position inside it in percent
+function findMarker(value: number, segments: ScaleSegment[]) {
+  const segment =
+    segments.find((seg) => value < seg.max) ?? segments[segments.length - 1];
+  const percent = ((value - segment.min) / (segment.max - segment.min)) * 100;
+  return { range: segment.range, percent: Math.min(100, Math.max(0, percent)) };
+}
+
+// formats value for scale (e.g. 45.2 %)
+function formatValue(current: CurrentValue): string {
+  return `${Math.round(current.value * 10) / 10} ${current.unit}`;
+}
+
 export default function ExplanationPage() {
   const { metric } = useParams<{ metric?: string }>();
   const activeSlug = isMetricSlug(metric) ? metric : DEFAULT_METRIC;
   const content = EXPLANATION_CONTENT[activeSlug];
   const { theme } = useTheme();
+  const [currentValues, setCurrentValues] = useState<CurrentValue[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  // loads latest value of every sensor whose type belongs to this page
+  useEffect(() => {
+    let cancelled = false;
+    setIsLoading(true);
+    setError(null);
+
+    const load = async () => {
+      try {
+        const sensors = (await getSensors()).filter((sensor) =>
+          content.sensorTypes.includes(sensor.type.toLowerCase()),
+        );
+        const values = await Promise.all(
+          sensors.map(async (sensor) => {
+            const latest = await getLatestMeasurement(sensor.id);
+            if (!latest) return null;
+            return {
+              sensorId: sensor.id,
+              sensorName: sensor.name,
+              unit: sensor.unit,
+              value: latest.value,
+            };
+          }),
+        );
+        if (!cancelled) {
+          setCurrentValues(values.filter((v): v is CurrentValue => v !== null));
+        }
+      } catch (e) {
+        if (!cancelled) {
+          setCurrentValues([]);
+          setError(e instanceof Error ? e.message : "Loading data failed.");
+        }
+      } finally {
+        if (!cancelled) setIsLoading(false);
+      }
+    };
+
+    load();
+    return () => {
+      cancelled = true;
+    };
+  }, [content]);
+
+  const markers = currentValues.map((current) => ({
+    current,
+    ...findMarker(current.value, content.scale.segments),
+  }));
+
+  let currentNote: string | null = null;
+  if (isLoading) {
+    currentNote = "Loading current value...";
+  } else if (error) {
+    currentNote = error;
+  } else if (markers.length === 0) {
+    currentNote = "No sensor measures this yet.";
+  }
 
   // Desktop vertical scale places the highest range at the top
   const desktopSegments = [...content.scale.segments].reverse();
@@ -82,6 +164,16 @@ export default function ExplanationPage() {
             </span>
           </div>
 
+          {currentNote ? (
+            <span className={styles.currentNote}>{currentNote}</span>
+          ) : (
+            markers.map(({ current }) => (
+              <span key={current.sensorId} className={styles.currentValue}>
+                Now: {formatValue(current)} · {current.sensorName}
+              </span>
+            ))
+          )}
+
           <div className={styles.horizontalScaleGrid}>
             {content.scale.segments.map((seg) => (
               <div
@@ -91,7 +183,18 @@ export default function ExplanationPage() {
               >
                 <div
                   className={`${styles.horizontalBar} ${TONE_BAR_CLASS[seg.tone]}`}
-                />
+                >
+                  {markers
+                    .filter((m) => m.range === seg.range)
+                    .map((m) => (
+                      <span
+                        key={m.current.sensorId}
+                        className={styles.horizontalMarker}
+                        style={{ left: `${m.percent}%` }}
+                        title={`${m.current.sensorName}: ${formatValue(m.current)}`}
+                      />
+                    ))}
+                </div>
                 <div
                   className={`${styles.horizontalLabelBox} ${seg.isIdeal ? styles.horizontalLabelIdeal : ""}`}
                 >
@@ -188,6 +291,7 @@ export default function ExplanationPage() {
           <div className={styles.scaleHeader}>
             <h2 className={styles.scaleTitle}>{content.scale.title}</h2>
             <p className={styles.scaleIdealLabel}>{content.scale.idealLabel}</p>
+            {currentNote && <p className={styles.currentNote}>{currentNote}</p>}
           </div>
 
           <div className={styles.verticalScale}>
@@ -199,7 +303,18 @@ export default function ExplanationPage() {
               >
                 <div
                   className={`${styles.scaleBarSegment} ${TONE_BAR_CLASS[seg.tone]}`}
-                />
+                >
+                  {markers
+                    .filter((m) => m.range === seg.range)
+                    .map((m) => (
+                      <span
+                        key={m.current.sensorId}
+                        className={styles.verticalMarker}
+                        style={{ bottom: `${m.percent}%` }}
+                        title={`${m.current.sensorName}: ${formatValue(m.current)}`}
+                      />
+                    ))}
+                </div>
                 <div
                   className={`${styles.scaleRowText} ${seg.isIdeal ? styles.scaleRowIdeal : ""}`}
                 >
@@ -209,6 +324,16 @@ export default function ExplanationPage() {
                   >
                     {seg.label}
                   </span>
+                  {markers
+                    .filter((m) => m.range === seg.range)
+                    .map((m) => (
+                      <span key={m.current.sensorId} className={styles.currentValue}>
+                        Now: {formatValue(m.current)}
+                        <span className={styles.currentSensor}>
+                          {m.current.sensorName}
+                        </span>
+                      </span>
+                    ))}
                 </div>
               </div>
             ))}
