@@ -1,0 +1,330 @@
+/* shared look of sensors and settings pages (figma style v2) */
+
+.page {
+    width: 100%;
+    min-height: 100vh;
+    background: var(--bg-page);
+    color: var(--text-primary);
+    font-family: Inter, sans-serif;
+}
+
+.content {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 28px 32px 56px;
+    box-sizing: border-box;
+}
+
+.pageHeader {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+}
+
+.title {
+    margin: 0;
+    font-size: 28px;
+    font-weight: 600;
+    line-height: 1.2;
+}
+
+.subtitle {
+    margin: 4px 0 0;
+    font-size: 14px;
+    color: var(--text-secondary);
+}
+
+.card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-card);
+    border-radius: 24px;
+    box-shadow: var(--shadow-card);
+    box-sizing: border-box;
+}
+
+.cardPadded {
+    padding: 24px;
+}
+
+.cardTitle {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.cardSubtitle {
+    margin: 4px 0 0;
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.countBadge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 22px;
+    height: 22px;
+    padding: 0 6px;
+    border-radius: 99px;
+    background: var(--bg-muted);
+    font-size: 12px;
+    font-weight: 600;
+    box-sizing: border-box;
+}
+
+/* buttons */
+
+.button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 0 16px;
+    border-radius: 12px;
+    border: 1px solid transparent;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: opacity 0.15s ease, background-color 0.15s ease;
+}
+
+.button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.button:focus-visible,
+.iconButton:focus-visible {
+    outline: 2px solid var(--green);
+    outline-offset: 2px;
+}
+
+.buttonPrimary {
+    background: var(--bg-button);
+    color: var(--text-button);
+}
+
+.buttonPrimary:hover:not(:disabled) {
+    opacity: 0.88;
+}
+
+.buttonSecondary {
+    background: var(--bg-card);
+    color: var(--text-primary);
+    border-color: var(--border-card);
+}
+
+.buttonSecondary:hover:not(:disabled) {
+    background: var(--bg-muted);
+}
+
+.buttonDanger {
+    background: #dc2626;
+    color: #ffffff;
+}
+
+.buttonDanger:hover:not(:disabled) {
+    opacity: 0.9;
+}
+
+.buttonDangerOutline {
+    background: var(--bg-card);
+    color: var(--danger);
+    border-color: var(--danger-border);
+}
+
+.buttonDangerOutline:hover:not(:disabled) {
+    background: var(--danger-soft);
+}
+
+.iconButton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border-radius: 10px;
+    border: 1px solid var(--border-card);
+    background: var(--bg-card);
+    color: var(--text-primary);
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.iconButton:hover {
+    background: var(--bg-muted);
+}
+
+.iconButtonDanger {
+    color: var(--danger);
+    background: var(--danger-soft);
+    border-color: var(--danger-border);
+}
+
+.iconButtonDanger:hover {
+    background: var(--danger-soft);
+    opacity: 0.85;
+}
+
+.iconButtonGhost {
+    border-color: transparent;
+    background: transparent;
+    color: var(--text-secondary);
+    width: 26px;
+    height: 26px;
+}
+
+/* forms */
+
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+
+.label {
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.input,
+.select {
+    width: 100%;
+    min-height: 40px;
+    padding: 0 12px;
+    border: 1px solid var(--border-card);
+    border-radius: 12px;
+    background: var(--bg-input);
+    color: var(--text-primary);
+    font: inherit;
+    font-size: 14px;
+    box-sizing: border-box;
+}
+
+.input::placeholder {
+    color: var(--text-secondary);
+}
+
+.input:focus,
+.select:focus {
+    outline: none;
+    border-color: var(--green);
+    box-shadow: 0 0 0 3px var(--green-soft);
+}
+
+.input:disabled,
+.input:read-only {
+    background: var(--bg-muted);
+    color: var(--text-secondary);
+}
+
+.inputWrap {
+    position: relative;
+}
+
+.inputWrap .input {
+    padding-right: 40px;
+}
+
+.inputIconButton {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    padding: 4px;
+    border: none;
+    background: transparent;
+    color: var(--text-secondary);
+    cursor: pointer;
+}
+
+.hint {
+    margin: 0;
+    font-size: 12px;
+    color: var(--text-secondary);
+}
+
+.errorText {
+    margin: 0;
+    font-size: 13px;
+    color: var(--danger);
+}
+
+.successText {
+    margin: 0;
+    font-size: 13px;
+    color: var(--green-text);
+}
+
+/* pills */
+
+.pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 10px;
+    border-radius: 99px;
+    background: var(--bg-muted);
+    font-size: 12px;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.pillGreen {
+    background: var(--green-soft);
+    color: var(--green-text);
+}
+
+.pillYellow {
+    background: var(--warning-soft);
+    color: var(--warning-text);
+}
+
+.dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.dotGreen {
+    background: var(--green);
+}
+
+.statusMessage {
+    margin: 2rem 0;
+    text-align: center;
+    color: var(--text-secondary);
+}
+
+.srOnly {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+@media (max-width: 768px) {
+    .content {
+        padding: 20px 16px 40px;
+    }
+
+    .title {
+        font-size: 24px;
+    }
+
+    .cardPadded {
+        padding: 18px;
+    }
+}

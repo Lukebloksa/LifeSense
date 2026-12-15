@@ -1,0 +1,513 @@
+.layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 320px;
+    gap: 24px;
+    align-items: start;
+}
+
+.headerActions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.onlinePill {
+    background: var(--bg-card);
+    border: 1px solid var(--border-card);
+}
+
+.subtitleMobile {
+    display: none;
+}
+
+/* sensors table card */
+
+.sensorsCard {
+    overflow: hidden;
+}
+
+.sensorsHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 20px 24px 14px;
+}
+
+.sensorsTitle {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.renameHint {
+    font-size: 12px;
+    color: var(--text-secondary);
+}
+
+.actionError {
+    padding: 0 24px 12px;
+}
+
+.tableWrap {
+    overflow-x: auto;
+}
+
+.table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+.table th {
+    padding: 10px 10px;
+    background: var(--bg-muted);
+    color: var(--text-secondary);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.table td {
+    padding: 14px 10px;
+    border-bottom: 1px solid var(--border-card);
+    vertical-align: middle;
+}
+
+.table th:first-child,
+.table td:first-child {
+    padding-left: 24px;
+}
+
+.table th:last-child,
+.table td:last-child {
+    width: 1%;
+    padding-right: 20px;
+    white-space: nowrap;
+}
+
+.sensorCell {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+}
+
+.typeIcon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: var(--green-soft);
+    color: var(--green);
+    flex-shrink: 0;
+}
+
+.sensorText {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    flex: 1;
+}
+
+.table .sensorText {
+    max-width: 190px;
+}
+
+/* unit is shown in last reading too, so it can be hidden on smaller screens */
+@media (max-width: 1280px) {
+    .table th:nth-child(3),
+    .table td:nth-child(3) {
+        display: none;
+    }
+}
+
+@media (max-width: 900px) {
+    .table .sensorText {
+        max-width: 150px;
+    }
+}
+
+.nameButton {
+    padding: 0;
+    border: none;
+    background: none;
+    color: var(--text-primary);
+    font: inherit;
+    font-weight: 600;
+    text-align: left;
+    cursor: text;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.nameButton:hover {
+    text-decoration: underline dotted;
+    text-underline-offset: 3px;
+}
+
+.nameInput {
+    min-height: 32px;
+    max-width: 240px;
+    font-weight: 600;
+}
+
+.sensorId {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px;
+    color: var(--text-secondary);
+}
+
+.copyIdButton {
+    display: inline-flex;
+    padding: 2px;
+    border: none;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+}
+
+.copied {
+    font-family: Inter, sans-serif;
+    color: var(--green-text);
+}
+
+.unit {
+    font-weight: 500;
+}
+
+.reading {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.readingValue {
+    font-weight: 600;
+}
+
+.readingAgo {
+    font-size: 11px;
+    color: var(--text-secondary);
+}
+
+.actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+.footerNote {
+    margin: 0;
+    padding: 14px 24px;
+    font-size: 12px;
+    color: var(--text-secondary);
+    background: var(--bg-muted);
+}
+
+.empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-bottom: 24px;
+}
+
+.mobileList {
+    display: none;
+}
+
+/* api key card */
+
+.apiCard {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.apiHeader {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.apiIcon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: var(--green);
+    color: #ffffff;
+}
+
+:global([data-theme="dark"]) .apiIcon {
+    color: #000000;
+}
+
+.apiTitle {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.apiText {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--text-secondary);
+}
+
+.keyBox {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 8px 8px 12px;
+    border: 1px solid var(--border-card);
+    border-radius: 12px;
+    background: var(--bg-muted);
+}
+
+.keyValue {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 12px;
+}
+
+.apiButtons {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.steps {
+    padding-top: 14px;
+    border-top: 1px solid var(--border-card);
+}
+
+.stepsTitle {
+    margin: 0 0 10px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.stepsList {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 12px;
+    line-height: 1.45;
+}
+
+.stepsList li {
+    display: flex;
+    gap: 10px;
+}
+
+.stepNumber {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--green-soft);
+    color: var(--green-text);
+    font-size: 10px;
+    font-weight: 700;
+    flex-shrink: 0;
+}
+
+.warningBox {
+    margin: 0;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: var(--warning-soft);
+    color: var(--warning-text);
+    font-size: 12px;
+    line-height: 1.45;
+}
+
+/* modals */
+
+.modalForm {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.modalHeader {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.modalActions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 4px;
+}
+
+.typeChips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: -6px;
+}
+
+.typeChip {
+    border: 1px solid var(--border-card);
+    background: var(--bg-card);
+    color: var(--text-primary);
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.typeChipActive {
+    border-color: var(--green);
+    background: var(--green-soft);
+    color: var(--green-text);
+}
+
+.dangerIcon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: var(--danger-soft);
+    color: var(--danger);
+}
+
+.dangerTitle {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 600;
+}
+
+.dangerText {
+    margin: 8px 0 0;
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--text-secondary);
+}
+
+@media (max-width: 1200px) {
+    .layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 768px) {
+    .subtitleDesktop,
+    .onlinePill,
+    .renameHint,
+    .table {
+        display: none;
+    }
+
+    .subtitleMobile {
+        display: inline;
+    }
+
+    .headerActions,
+    .addButton {
+        width: 100%;
+    }
+
+    .layout {
+        gap: 20px;
+    }
+
+    .apiCard {
+        order: -1;
+    }
+
+    .sensorsCard {
+        border: none;
+        box-shadow: none;
+        background: transparent;
+        overflow: visible;
+    }
+
+    .sensorsHeader {
+        padding: 0 0 12px;
+    }
+
+    .actionError {
+        padding: 0 0 12px;
+    }
+
+    .mobileList {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .mobileCard {
+        padding: 14px;
+        border-radius: 18px;
+    }
+
+    .mobileTop {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding-bottom: 12px;
+        border-bottom: 1px solid var(--border-card);
+    }
+
+    .mobileBottom {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 10px;
+        padding-top: 12px;
+    }
+
+    .mobileBottom .readingValue {
+        font-size: 20px;
+    }
+
+    .mobilePills {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 6px;
+    }
+
+    .footerNote {
+        padding: 14px 0 0;
+        background: none;
+    }
+
+    .modalActions > * {
+        flex: 1;
+    }
+}
