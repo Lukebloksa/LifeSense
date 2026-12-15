@@ -17,4 +17,8 @@ public interface MeasurementSummaryRepository extends JpaRepository<MeasurementS
 
     @Query(value = "SELECT MSE.* FROM measurement_summary_entity AS MSE JOIN sensor_entity AS S ON S.sensor_id = MSE.sensor_id WHERE MSE.measured_at_per_hour >= DATE_SUB(NOW(), INTERVAL 1 WEEK) AND MSE.sensor_id = :sensorId AND S.user_id = :userId ORDER BY MSE.measured_at_per_hour", nativeQuery = true)
     List<MeasurementSummaryEntity> weeklyMeasurements(String userId, String sensorId);
+
+    @Modifying
+    @Query("DELETE FROM MeasurementSummaryEntity ms WHERE ms.sensorId.sensorId = :sensorId")
+    void deleteAllBySensor(String sensorId);
 }

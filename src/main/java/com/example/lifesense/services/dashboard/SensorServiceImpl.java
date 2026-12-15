@@ -6,6 +6,8 @@ import com.example.lifesense.mappers.SensorMapper;
 import com.example.lifesense.models.form.SensorFormModel;
 import com.example.lifesense.models.form.SensorUpdateFormModel;
 import com.example.lifesense.models.view.SensorViewModel;
+import com.example.lifesense.repositories.MeasurementRepository;
+import com.example.lifesense.repositories.MeasurementSummaryRepository;
 import com.example.lifesense.repositories.SensorRepository;
 import com.example.lifesense.repositories.UserRepository;
 import org.springframework.http.HttpStatus;
@@ -22,11 +24,18 @@ public class SensorServiceImpl implements SensorService {
 
     private final SensorRepository sensorRepository;
 
+    private final MeasurementRepository measurementRepository;
+
+    private final MeasurementSummaryRepository measurementSummaryRepository;
+
     private final SensorMapper sensorMapper;
 
-    public SensorServiceImpl(UserRepository userRepository, SensorRepository sensorRepository, SensorMapper sensorMapper) {
+    public SensorServiceImpl(UserRepository userRepository, SensorRepository sensorRepository, MeasurementRepository measurementRepository,
+                             MeasurementSummaryRepository measurementSummaryRepository, SensorMapper sensorMapper) {
         this.userRepository = userRepository;
         this.sensorRepository = sensorRepository;
+        this.measurementRepository = measurementRepository;
+        this.measurementSummaryRepository = measurementSummaryRepository;
         this.sensorMapper = sensorMapper;
     }
 
@@ -55,17 +64,29 @@ public class SensorServiceImpl implements SensorService {
         if (isBlank(sensor.name())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Name is required");
         }
+        SensorEntity existing = getOwnedSensor(userEmail, sensorId);
+        existing.setName(sensor.name());
+        return sensorMapper.toViewModel(sensorRepository.save(existing));
+    }
+
+    @Override
+    @Transactional
+    public void deleteSensor(String userEmail, String sensorId) {
+        SensorEntity existing = getOwnedSensor(userEmail, sensorId);
+        measurementRepository.deleteAllBySensor(existing.getId());
+        measurementSummaryRepository.deleteAllBySensor(existing.getId());
+        sensorRepository.delete(existing);
+    }
+
+    // gets sensor only if it belongs to user, otherwise 404
+    private SensorEntity getOwnedSensor(String userEmail, String sensorId) {
         UserEntity user = getUser(userEmail);
         SensorEntity existing = sensorRepository.findById(sensorId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Sensor not found"));
-
-        // Uzivatel smi upravit jen svuj vlastni senzor
         if (!existing.getUser().getId().equals(user.getId())) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Sensor not found");
         }
-
-        existing.setName(sensor.name());
-        return sensorMapper.toViewModel(sensorRepository.save(existing));
+        return existing;
     }
 
     private UserEntity getUser(String userEmail) {

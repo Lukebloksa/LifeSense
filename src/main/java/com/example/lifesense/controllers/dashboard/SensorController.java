@@ -39,4 +39,10 @@ public class SensorController {
     public SensorViewModel updateSensor(Authentication authentication, @PathVariable String sensorId, @RequestBody SensorUpdateFormModel sensor) {
         return sensorService.updateSensor(authentication.getName(), sensorId, sensor);
     }
+
+    @DeleteMapping("/sensors/{sensorId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteSensor(Authentication authentication, @PathVariable String sensorId) {
+        sensorService.deleteSensor(authentication.getName(), sensorId);
+    }
 }

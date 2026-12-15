@@ -22,4 +22,9 @@ public interface SensorService {
      * Updates sensor (name update, nothing else is needed to be editable or it shouldnt be editable at all)
      */
     SensorViewModel updateSensor(String userEmail, String sensorId, SensorUpdateFormModel sensor);
+
+    /*
+     * Deletes sensor with all its measurements and hourly summaries
+     */
+    void deleteSensor(String userEmail, String sensorId);
 }
