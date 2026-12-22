@@ -1,4 +1,4 @@
-import { PointerEvent, ReactNode, useEffect, useRef, useState } from "react";
+import { CSSProperties, PointerEvent, ReactNode, useEffect, useRef, useState } from "react";
 
 import styles from "./Dashboard.module.css";
 
@@ -10,6 +10,7 @@ import {
     getSensors,
     getWeeklyMeasurements,
     Measurement,
+    MeasurementSummary,
     Sensor,
 } from "../../api/dashboard";
 
@@ -17,6 +18,37 @@ interface SensorWithData {
     sensor: Sensor;
     latest: Measurement | null;
     history: DataPoint[];
+    todayMin: number | null;
+    todayAvg: number | null;
+    changePercent: number | null;
+}
+
+const HOUR_MS = 60 * 60 * 1000;
+
+// gets min and average of today from hourly summaries
+function getTodayStats(summaries: MeasurementSummary[]) {
+    const midnight = new Date();
+    midnight.setHours(0, 0, 0, 0);
+    const today = summaries.filter((s) => new Date(s.hourTimestamp) >= midnight);
+    if (today.length === 0) return { todayMin: null, todayAvg: null };
+
+    const todayMin = Math.min(...today.map((s) => s.minValue));
+    const todayAvg = today.reduce((sum, s) => sum + s.avgValue, 0) / today.length;
+    return { todayMin, todayAvg };
+}
+
+// gets change of latest value against hourly average 24 hours ago in percent
+function getChangePercent(latest: Measurement | null, summaries: MeasurementSummary[]): number | null {
+    if (!latest || summaries.length === 0) return null;
+
+    const target = new Date(latest.measuredAt).getTime() - 24 * HOUR_MS;
+    const closest = summaries.reduce((best, s) =>
+        Math.abs(new Date(s.hourTimestamp).getTime() - target) < Math.abs(new Date(best.hourTimestamp).getTime() - target) ? s : best,
+    );
+    const distance = Math.abs(new Date(closest.hourTimestamp).getTime() - target);
+    if (distance > 2 * HOUR_MS || closest.avgValue === 0) return null;
+
+    return ((latest.value - closest.avgValue) / Math.abs(closest.avgValue)) * 100;
 }
 
 // formats time for graph (e.g. Mon 14:00)
@@ -26,6 +58,13 @@ function formatHour(timestamp: string): string {
         hour: '2-digit',
         minute: '2-digit',
     });
+}
+
+// gets column count so rows are balanced and no card stays alone in last row
+function getBalancedColumns(itemsCount: number, maxColumns: number): number {
+    if (itemsCount <= 0) return 1;
+    const rows = Math.ceil(itemsCount / maxColumns);
+    return Math.ceil(itemsCount / rows);
 }
 
 interface DashboardSliderProps {
@@ -73,6 +112,8 @@ function DashboardSlider({
     // Enable mouse/pen drag swiping alongside native touch scroll-snap
     const handlePointerDown = (e: PointerEvent<HTMLDivElement>) => {
         if (e.pointerType === "touch") return;
+        // skips links so click on guide link still works
+        if ((e.target as HTMLElement).closest("a")) return;
         const el = trackRef.current;
         if (!el || el.scrollWidth <= el.clientWidth) return;
         dragState.current = {
@@ -115,6 +156,11 @@ function DashboardSlider({
         <section className={`${styles.sliderSection} ${extraClassName}`} aria-label={ariaLabel}>
             <div
                 ref={trackRef}
+                style={{
+                    '--cols-wide': getBalancedColumns(itemsCount, 4),
+                    '--cols-mid': getBalancedColumns(itemsCount, 3),
+                    '--cols-narrow': getBalancedColumns(itemsCount, 2),
+                } as CSSProperties}
                 className={`${styles.sliderTrack} ${isDragging ? styles.sliderTrackDragging : ""}`}
                 onScroll={handleScroll}
                 onPointerDown={handlePointerDown}
@@ -164,6 +210,8 @@ export default function Dashboard() {
                     return {
                         sensor,
                         latest,
+                        ...getTodayStats(weekly),
+                        changePercent: getChangePercent(latest, weekly),
                         history: weekly.map((summary) => ({
                             timestamp: formatHour(summary.hourTimestamp),
                             value: Math.round(summary.avgValue * 10) / 10,
@@ -195,12 +243,16 @@ export default function Dashboard() {
         content = (
             <>
                 <DashboardSlider ariaLabel="Sensor cards" itemsCount={sensors.length}>
-                    {sensors.map(({ sensor, latest }) => (
+                    {sensors.map(({ sensor, latest, todayMin, todayAvg, changePercent }) => (
                         <div key={sensor.id} className={styles.sliderSlide}>
                             <SensorCard
                                 title={sensor.name}
-                                unit={latest ? sensor.unit : ""}
-                                value={latest ? latest.value : '-'}
+                                type={sensor.type}
+                                unit={sensor.unit}
+                                value={latest ? latest.value : null}
+                                todayMin={todayMin}
+                                todayAvg={todayAvg}
+                                changePercent={changePercent}
                             />
                         </div>
                     ))}

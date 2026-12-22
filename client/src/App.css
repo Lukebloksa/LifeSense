@@ -13,6 +13,12 @@
   --border-navbar: #2d2d2d;
   --text-primary: #1e1e1e;
   --text-sensor-card: #000000;
+  --text-sensor-card-muted: rgba(0, 0, 0, 0.65);
+  --border-sensor-card: #2a9a43;
+  --sensor-card-inner: rgba(0, 0, 0, 0.08);
+  --sensor-card-divider: rgba(0, 0, 0, 0.15);
+  --pill-optimal-bg: #ffffff;
+  --pill-optimal-text: #166534;
   --text-graph-axis: #000000;
   --line-graph: #31ae4d;
   --grid-graph: rgba(0, 0, 0, 0.1);
@@ -48,6 +54,12 @@
   --border-navbar: #e0e0e0;
   --text-primary: #f1f1f1;
   --text-sensor-card: #ffffff;
+  --text-sensor-card-muted: #8b949e;
+  --border-sensor-card: #2d333b;
+  --sensor-card-inner: #1e242d;
+  --sensor-card-divider: #2d333b;
+  --pill-optimal-bg: #00bf2a;
+  --pill-optimal-text: #000000;
   --text-graph-axis: #00bf2a;
   --line-graph: #00bf2a;
   --grid-graph: rgba(255, 255, 255, 0.14);

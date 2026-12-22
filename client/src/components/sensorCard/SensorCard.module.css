@@ -1,46 +1,153 @@
+/* sensor card from dashboard v2 in figma */
 .sensorCard {
     display: flex;
     flex-direction: column;
+    gap: 16px;
+    width: 100%;
+    padding: 24px 24px 20px;
+    box-sizing: border-box;
     border-radius: 24px;
     background-color: var(--bg-sensor-card);
     color: var(--text-sensor-card);
-    border: 1px solid var(--border-color);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-    width: 100%;
-    max-width: 340px;
-    min-height: 120px;
-    height: 11vw;
-    max-height: 220px;
-    padding: 5% 3% 5% 3%;
-    box-sizing: border-box;
+    border: 1px solid var(--border-sensor-card);
+    box-shadow: var(--shadow-card);
+    font-family: Inter, sans-serif;
     transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
 }
-.sensorCardInformation {
-    font-size: 15px;
-}
-.sensorCardHeader {
 
-}
-.sensorCardDifference {
-    font-size: 15px;
-}
-.sensorCardValue, .sensorCardUnit {
-    font-size: 30px;
-}
-
-.sensorCardValueContainer {
+.cardHeader {
     display: flex;
-    flex-direction: row;
+    align-items: center;
     justify-content: space-between;
+    gap: 12px;
 }
 
-@media (max-width: 960px) {
+.cardTitle {
+    font-size: 15px;
+    font-weight: 500;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.pill {
+    flex-shrink: 0;
+    padding: 4px 10px;
+    border-radius: 99px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.pillOptimal {
+    background: var(--pill-optimal-bg);
+    color: var(--pill-optimal-text);
+}
+
+.pillWarning {
+    background: var(--warning-soft);
+    color: var(--warning-text);
+}
+
+.pillDanger {
+    background: var(--danger-soft);
+    color: var(--danger);
+}
+
+.pillNeutral {
+    background: var(--sensor-card-inner);
+    color: var(--text-sensor-card-muted);
+}
+
+.valueRow {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.value {
+    font-size: 44px;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+}
+
+/* longer units like ppm are smaller so value fits on one line */
+.longUnit {
+    margin-left: 6px;
+    font-size: 0.5em;
+    font-weight: 600;
+    letter-spacing: 0;
+}
+
+.change {
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.statsRow {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.statBox {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 8px 10px;
+    border-radius: 12px;
+    background: var(--sensor-card-inner);
+    min-width: 0;
+}
+
+.statLabel {
+    font-size: 12px;
+    color: var(--text-sensor-card-muted);
+}
+
+.statValue {
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.cardFooter {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-top: 14px;
+    border-top: 1px solid var(--sensor-card-divider);
+    font-size: 13px;
+}
+
+.hint {
+    color: var(--text-sensor-card-muted);
+    min-width: 0;
+}
+
+.guideLink {
+    flex-shrink: 0;
+    color: inherit;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.guideLink:hover {
+    text-decoration: underline;
+}
+
+/* same max width as graph in swipe mode */
+@media (max-width: 700px) {
     .sensorCard {
-        width: 100%;
-        min-width: 0;
-        max-width: 360px;
-        min-height: 220px;
-        height: auto;
-        padding: 24px 22px;
+        max-width: 374px;
     }
 }

@@ -6,7 +6,7 @@
     background-color: var(--bg-card);
     color: var(--text-primary);
     width: 100%;
-    max-width: 340px;
+    max-width: none;
     height: 260px;
     padding: 20px 18px;
     box-sizing: border-box;
@@ -43,7 +43,7 @@
     color: var(--text-graph-axis);
 }
 
-@media (max-width: 960px) {
+@media (max-width: 700px) {
     .graphConteiner {
         width: 100%;
         min-width: 0;
